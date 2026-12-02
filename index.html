@@ -124,7 +124,7 @@ tr.warnrow td{background:#fffaf0}tr.badrow td{background:#fff5f4}
 .rb{position:relative;height:8px;width:110px;border-radius:5px;background:#e6edf5;margin:4px 0}.rb i{position:absolute;top:0;bottom:0;background:#b9e3c8;border-radius:5px}.rb b{position:absolute;top:-3px;width:5px;height:14px;margin-left:-2px;border-radius:3px}.rb b.good{background:#1a7f43}.rb b.bad{background:#c0392b}
 .lnote{margin-top:12px;border-left:4px solid #0f6fd6;background:#f4f8fd;padding:8px 14px;font-size:11.5px;color:#34495e;border-radius:0 8px 8px 0}
 .lsig{display:grid;grid-template-columns:1fr 1fr 140px;gap:26px;margin-top:36px;align-items:end}.lsig div{border-top:1px solid #14202b;padding-top:5px;font-size:11px;color:#44586a}.lseal{border:2px dashed #b9c8d8!important;border-radius:50%;width:100px;height:100px;display:flex;align-items:center;justify-content:center;text-align:center;color:#9bb0c4!important;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-left:auto;padding:0!important}
-.lfoot{margin-top:24px}
+.lfoot{margin-top:14px}.lttl~table td,.lttl~table th,.g3~table td,.g3~table th{padding:5px 9px!important}.lsig{margin-top:22px!important}.lsum{margin:9px 0!important}.lres{font-size:13px!important}
 @media print{.dsheet.a4:has(.lfoot){min-height:268mm;display:flex;flex-direction:column}.lfoot{margin-top:auto}}
 </style></head><body>
 <div id="app"></div><div class="demo">DEMO · sample data, resets on reload</div>
@@ -187,7 +187,7 @@ function labBar(res,ref){const m=String(res).match(/-?\d+(?:\.\d+)?/);if(!m)retu
  const sp=hi-lo,mn=lo-sp*.6,mx=hi+sp*.6,pos=Math.max(2,Math.min(98,(v-mn)/(mx-mn)*100)),g1=(lo-mn)/(mx-mn)*100,g2=(hi-mn)/(mx-mn)*100,bad=v<lo||v>hi;
  return `<div class="rb"><i style="left:${g1.toFixed(1)}%;width:${(g2-g1).toFixed(1)}%"></i><b class="${bad?'bad':'good'}" style="left:${pos.toFixed(1)}%"></b></div>`}
 function printLab(id){const l=S.labs.find(x=>x.id==id),p=P(l.p),done=l.st=='completed',isBad=it=>it.res&&it.flag!='normal',abn=l.items.filter(isBad).length,pend=l.items.filter(i=>!i.res).length,norm=l.items.length-abn-pend,code=('MSH'+l.no.replace(/\D/g,'')).slice(-8);
- let cat=null;const rows=l.items.map(it=>{const t=TT(it.t),bad=isBad(it),pd=!it.res;let h='';if(t.cat!==cat){cat=t.cat;h=`<tr class="lcat"><td colspan="6">${esc(cat||'General')}</td></tr>`}
+ let cat=null;const rows=l.items.slice().sort((a,b)=>TT(a.t).cat.localeCompare(TT(b.t).cat)).map(it=>{const t=TT(it.t),bad=isBad(it),pd=!it.res;let h='';if(t.cat!==cat){cat=t.cat;h=`<tr class="lcat"><td colspan="6">${esc(cat||'General')}</td></tr>`}
   return h+`<tr style="${bad?'background:#fff7f6':''}"><td><b>${t.name}</b></td><td class="lres ${bad?'bad':''}">${pd?'<span style="color:#a86b00">Pending</span>':esc(it.res)}${bad&&it.flag=='high'?' ▲':bad&&it.flag=='low'?' ▼':''}</td><td>${pd?'':`<span class="dflag ${it.flag}">${it.flag.toUpperCase()}</span>`}</td><td>${(String(t.range).match(/(mmol\/L|g\/dL|mg\/dL|U\/L)/)||[''])[0]}</td><td>${String(t.range).replace(/\s*(mmol\/L|g\/dL|mg\/dL|U\/L)/,'')}</td><td>${pd?'':(labBar(it.res,t.range)||'<span style="color:#9bb0c4">—</span>')}</td></tr>`}).join('');
  showDoc(`${done?'':'<div class="dwm">RESULTS PENDING</div>'}${docTop('Laboratory report',l.no,T)}
  <div class="lttl"><div><h1 style="margin:0">Medical laboratory result report</h1><div class="sb" style="margin:2px 0 0">Department of Clinical Laboratory Services</div></div><span class="lpill ${done?'fin':'pro'}">${done?'Final report':'Provisional'}</span></div>
